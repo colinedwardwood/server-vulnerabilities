@@ -85,7 +85,8 @@ docs/setup.md                 Manual (non-Ansible) setup
 
 | Metric | Labels | Meaning |
 |---|---|---|
-| `trivy_host_vulnerabilities` | `target="host"`, `severity` | OS-package vulnerabilities on the host (CRITICAL, HIGH, MEDIUM, LOW) |
+| `trivy_host_vulnerabilities` | `target="host"`, `severity` | OS-package vulnerabilities on the host (CRITICAL, HIGH, MEDIUM, LOW), including the booted kernel |
+| `trivy_host_inactive_kernel_vulnerabilities` | `severity` | Vulnerabilities in installed kernel packages that are not the booted kernel (the fallback kernel apt keeps); not included above |
 | `trivy_image_vulnerabilities` | `image`, `severity` | Vulnerabilities in each running container image |
 | `trivy_host_scan_success` | | `1` if the host and all image scans succeeded, otherwise `0` |
 | `trivy_host_scan_duration_seconds` | | Wall-clock duration of the last run |
@@ -99,6 +100,14 @@ Grafana adds an `instance` label per host.
 - **Fixed-only by default.** `trivy_ignore_unfixed: true` counts only vulnerabilities for which a fixed version exists, so a non-zero count is actionable. Set it to `false` to see everything.
 - **Weekly.** Scans are heavy on small or spinning-disk hosts. The unit runs at the lowest CPU and idle I/O priority with a 1 GiB memory cap and a randomised start so a fleet does not hit the vulnerability database mirror at once.
 - **OS packages only for the host.** Language packages inside data directories, home directories and container storage are skipped (`trivy_rootfs_skip_dirs`); containers are scanned as images instead.
+- **Booted kernel only in the host count.** Ubuntu kernel packages carry the ABI in their name
+  (`linux-modules-6.8.0-142-generic`), and apt keeps the previous kernel installed as a boot
+  fallback after every upgrade. Its CVEs are not live exposure unless someone boots it, but Trivy
+  would count them forever, so the host alert could never clear after a kernel update and reboot.
+  Kernel packages whose ABI differs from `uname -r` are reported in
+  `trivy_host_inactive_kernel_vulnerabilities` instead. The booted kernel always counts, so a
+  pending reboot into a fixed kernel still shows up as host exposure. If the booted kernel is not a
+  dpkg-installed one, nothing is split out.
 - **Kubernetes is out of scope.** For cluster workloads, an in-cluster operator such as trivy-operator is the better fit; this project is for standalone hosts. The two complement each other.
 - **Not a patch manager.** It tells you what to update. It never changes packages.
 
