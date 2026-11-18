@@ -13,3 +13,6 @@ ansible/group_vars/all/vars.yml
 .cursor/
 *.swp
 *~
+
+# Python bytecode from local test runs
+__pycache__/
