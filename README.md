@@ -42,7 +42,7 @@ alloy/
 
 grafana-cloud/                Everything deployed to Grafana Cloud
   alerts/trivy-alerts.yaml      SAAFE-model Prometheus alert rules
-  dashboards/                   Dashboard JSON
+  dashboards/                   Dashboard JSON (none kept here; see dashboards/README.md)
 
 scripts/
   grafana-lib.sh                Shared Grafana API helpers (sourced by deploy scripts)
