@@ -19,6 +19,7 @@ python3 -m py_compile ansible/roles/trivy-host-scan/files/trivy-host-scan
 find . -name __pycache__ -prune -exec rm -rf {} +
 echo "python compile passed."
 
+shopt -s nullglob
 for f in grafana-cloud/dashboards/*.json; do
   python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$f"
 done
